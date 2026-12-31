@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <title>أبو حمزة للعسل</title>
-<meta name="claude:search" content="Arabic right-to-left honey shop for أبو حمزة للعسل. Shoppers spin a 3D carousel of 12 honey jars and bee products surrounded by their flowers, pick a honey by colour, watch short product videos, fill a 3D three-jar gift crate and send the order on WhatsApp. Bright flat colour per product, chunky Arabic lettering. Online store, متجر عسل, 3D product showcase.">
+<meta name="claude:search" content="Arabic right-to-left honey shop for أبو حمزة للعسل. Shoppers spin a carousel of 12 photoreal 3D honey jars and bee products surrounded by their flowers, pick a honey by colour, watch short product videos, fill a 3D three-jar gift crate and send the order on WhatsApp. Bright flat colour per product, chunky Arabic lettering. Online store, متجر عسل, 3D product showcase.">
 <meta name="description" content="تشكيلة أبو حمزة للعسل الطبيعي: سدر، شفلح، قيصوم، مُرّار، جرجير بري وأكثر. لف المرطبانات واطلب على واتساب 0799149578.">
+<meta property="og:title" content="أبو حمزة للعسل"><meta property="og:description" content="عسل طبيعي، حبوب لقاح وعُكبر. شوف التشكيلة واطلب على واتساب 0799149578."><meta property="og:image" content="https://ayoub-abuhamdeh.github.io/abo-hamzah-honey/img/share.jpg"><meta property="og:url" content="https://ayoub-abuhamdeh.github.io/abo-hamzah-honey/"><meta property="og:type" content="website">
+<link rel="icon" href="img/bee.webp">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lalezar&family=Readex+Pro:wght@400;600&display=swap">
 <style>
@@ -37,7 +39,14 @@ nav{display:flex;gap:20px}nav a{color:inherit;text-decoration:none;font-weight:6
 
 #hero{position:relative;height:clamp(600px,calc(100svh - 62px),860px);padding:0;background:var(--c);color:var(--on);overflow:hidden;transition:background .7s,color .4s}
 #stage{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}#stage:active{cursor:grabbing}
-#poster{position:absolute;left:25%;top:50%;width:min(44vh,40vw);transform:translate(-50%,-50%)}
+#stage::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--lx,27%) 38%,#ffffff66,#ffffff00 46%),linear-gradient(#0000 60%,#2b120630)}
+.it{position:absolute;left:0;top:0;will-change:transform;pointer-events:none}
+.it canvas,.it img{position:absolute;inset:0;width:100%;height:100%;-webkit-user-drag:none}
+.it::before,.view::before,.jar::before{content:"";position:absolute;left:4%;right:4%;bottom:0;height:20%;background:radial-gradient(closest-side,#2b120680,#2b120600)}
+.it img:not([src]){display:none}
+.it img{opacity:0;transition:opacity .25s}.it.big img{opacity:1}
+.bee{position:absolute;left:0;top:0;width:clamp(64px,7vw,104px);pointer-events:none}
+.bee img{width:100%;animation:buzz .16s linear infinite alternate}@keyframes buzz{to{transform:translateY(2px) rotate(1.5deg)}}
 .pitch{position:absolute;inset-inline-start:max(var(--pad),calc(50vw - 620px));top:50%;transform:translateY(-54%);width:min(42vw,500px);pointer-events:none}
 .pitch>*{pointer-events:auto}
 .tag{display:inline-block;background:var(--on);color:var(--c);transition:background .7s;border-radius:99px;padding:5px 16px;font-weight:600;font-size:15px}
@@ -55,8 +64,8 @@ nav{display:flex;gap:20px}nav a{color:inherit;text-decoration:none;font-weight:6
 .head p{max-width:44ch}
 #grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 #grid article{background:var(--b);color:var(--t);border-radius:26px;padding:16px 16px 18px;display:flex;flex-direction:column;position:relative}
-.jar{display:block;width:100%;padding:0;min-height:0;aspect-ratio:1/1.02;position:relative}
-.jar img,.jar canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.jar{display:block;width:100%;padding:0;min-height:0;aspect-ratio:640/720;position:relative}
+.jar canvas{opacity:0}.jar.go canvas{opacity:1}.jar.go img{opacity:0}.jar img,.jar canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #grid h3{font-size:27px;margin-top:8px}#grid p{font-size:15px;line-height:1.6;margin:4px 0 14px}
 #grid .row{display:flex;gap:8px;margin-top:auto}#grid .row .btn{padding:0 14px;flex:1;font-size:15px}
 #grid .row .more{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor;flex:0 1 auto}
@@ -72,10 +81,14 @@ nav{display:flex;gap:20px}nav a{color:inherit;text-decoration:none;font-weight:6
 
 #box{background:var(--violet);color:#fff}
 #box .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,60px);align-items:center}
-#crate{width:100%;aspect-ratio:10/8;display:block}
+#crate{position:relative;aspect-ratio:1080/560;isolation:isolate}
+#crate>*{position:absolute;inset:0;width:100%;height:100%}
+#crate::before{content:"";position:absolute;inset:78% -2% -12%;background:radial-gradient(closest-side,#14043a,#14043a00)}
+#crate .j{width:30.56%;height:auto;top:5.36%;inset-inline:auto;left:var(--x);animation:drop .7s cubic-bezier(.3,.1,.4,1)}
+@keyframes drop{0%{transform:translateY(-120%) rotate(5deg);opacity:0}25%{opacity:1}62%{transform:none}78%{transform:translateY(-7%) rotate(-1deg)}100%{transform:none}}
 #picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:22px 0}
 #picks button{background:#ffffff1f;border-radius:16px;padding:6px 4px 9px;font-size:13px;line-height:1.3;display:flex;flex-direction:column;align-items:center;gap:4px}
-#picks img{height:64px;width:auto}#picks button:hover{background:#ffffff38}#picks button[aria-pressed=true]{background:var(--honey);color:var(--ink)}
+#picks img{height:72px;width:auto}#picks button:hover{background:#ffffff38}#picks button[aria-pressed=true]{background:var(--honey);color:var(--ink)}
 #boxSay{min-height:28px;font-weight:600}
 
 #how{background:#fff}
@@ -100,10 +113,11 @@ dialog::backdrop{background:#1a0a03b8}
 #sheet{width:min(960px,94vw);border-radius:30px;overflow:hidden auto}
 #sheet .cols{display:grid;grid-template-columns:1fr 1fr}
 .view{background:var(--b);color:var(--t);position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center}
-#spin{width:100%;aspect-ratio:1;touch-action:pan-y;cursor:grab}
+#spin{position:relative;width:min(100%,64dvh);aspect-ratio:640/720;touch-action:pan-y;cursor:grab}
 .view span{position:absolute;bottom:14px;font-size:14px;font-weight:600}
 .info{padding:34px 30px}.info h2{font-size:42px;margin:0 0 10px}.info h3{font-size:22px;margin:20px 0 6px}
 .pairs{display:flex;flex-wrap:wrap;gap:8px}.pairs span{background:var(--b);color:var(--t);border-radius:99px;padding:5px 15px;font-size:15px}
+.view #spinSay{top:14px;bottom:auto}
 .info video{width:min(210px,60%);border-radius:18px;background:#000;display:block;aspect-ratio:9/16}
 .x{position:absolute;z-index:3;top:12px;inset-inline-end:12px;width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:26px;line-height:1}
 #cart{height:100dvh;max-height:none;width:min(440px,100vw);margin:0;margin-inline-start:auto;inset-inline:auto 0;overflow:auto}
@@ -111,7 +125,7 @@ dialog::backdrop{background:#1a0a03b8}
 #cart .pad{padding:22px 20px 34px;min-height:100%;display:flex;flex-direction:column;gap:14px}
 #cart h2{font-size:38px}
 .item{display:flex;align-items:center;gap:12px;border-radius:18px;background:var(--b);color:var(--t);padding:8px 12px}
-.item img{width:54px}.item strong{flex:1;font-weight:600;line-height:1.35}
+.item img{width:48px;margin-block:-4px}.item strong{flex:1;font-weight:600;line-height:1.35}
 .qty{display:flex;align-items:center;background:#fff;color:var(--ink);border-radius:99px}.qty button{width:42px;font-size:21px}.qty b{min-width:20px;text-align:center}
 #cart label{font-weight:600;display:block}#cart label input,#cart label textarea{margin-top:4px;font-weight:400}
 .empty{text-align:center;margin:auto;display:grid;gap:12px;justify-items:center}.empty img{width:150px}
@@ -123,7 +137,6 @@ dialog::backdrop{background:#1a0a03b8}
 .pitch{inset-inline:18px;top:auto;bottom:34px;transform:none;width:auto;text-align:center;display:flex;flex-direction:column;align-items:center}
 .pitch h1{font-size:clamp(42px,13vw,58px);margin:8px 0 6px}.pitch p{min-height:3.4em}.acts{margin-top:10px;justify-content:center}
 .arrows{left:0;right:0;transform:none;top:auto;bottom:300px;justify-content:space-between;padding:0 14px;pointer-events:none}.arrows button{pointer-events:auto}.arrows span{display:none}
-#poster{left:50%;top:32%;width:62vw}
 #grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 #grid article{padding:10px 10px 12px;border-radius:22px}#grid h3{font-size:23px}#grid p{font-size:14px;line-height:1.5}
 #grid .row{flex-direction:column}#grid .row .btn{flex:none;min-height:46px}
@@ -144,8 +157,7 @@ dialog::backdrop{background:#1a0a03b8}
 
 <main>
 <section id="hero" aria-label="المنتجات بشكل ثلاثي الأبعاد">
-  <img id="poster" src="img/shaflah.webp" alt="">
-  <canvas id="stage" aria-hidden="true"></canvas>
+  <div id="stage" aria-hidden="true"></div>
   <div class="arrows"><button id="prev" type="button" aria-label="المنتج السابق"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button><span>اسحب ولف المرطبانات</span><button id="next" type="button" aria-label="المنتج التالي"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button></div>
   <div class="pitch" aria-live="polite">
     <span class="tag" id="hTag">أفخم أعسالنا</span>
@@ -167,7 +179,7 @@ dialog::backdrop{background:#1a0a03b8}
 </section>
 
 <section id="box"><div class="in">
-  <canvas id="crate" width="1000" height="800" role="img" aria-label="صندوق خشب فيه المرطبانات اللي اخترتها"></canvas>
+  <div id="crate" role="img" aria-label="صندوق خشب فيه المرطبانات اللي اخترتها"></div>
   <div><h2>عبّي صندوقك بإيدك</h2>
     <p style="margin-top:12px">اختار 3 منتجات وشوفهم بالصندوق. بنبعت لأبو حمزة إنك بدك إياهم هدية، وبيرد عليك بالتجهيز والسعر.</p>
     <div id="picks"></div><p id="boxSay" aria-live="polite"></p>
@@ -195,18 +207,18 @@ dialog::backdrop{background:#1a0a03b8}
 <footer><div class="in">
   <h2>أبو حمزة للعسل</h2>
   <div><span class="num">0799149578</span><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/962799149578">احكي معنا على واتساب</a></div>
-  <small>منتجاتنا غذاء مش دواء، وما بتغني عن الطبيب أو العلاج. المجسمات بالموقع للعرض، وشكل المرطبان الحقيقي ممكن يختلف.</small>
+  <small>منتجاتنا غذاء مش دواء، وما بتغني عن الطبيب أو العلاج. الصور ثلاثية الأبعاد بالموقع للعرض، وشكل المرطبان الحقيقي ممكن يختلف.</small>
 </div></footer>
 
 <dialog id="sheet" aria-labelledby="sName"><button class="x" type="button" aria-label="إغلاق">×</button><div class="cols">
-  <div class="view"><canvas id="spin" width="800" height="800"></canvas><span>اسحب لتلفّه</span></div>
+  <div class="view"><canvas id="spin" width="640" height="720"></canvas><span id="spinSay">اسحب لتلفّه</span></div>
   <div class="info"><h2 id="sName"></h2><p id="sAbout"></p><p class="price" id="sPrice"></p><h3 id="sWith">بيزبط مع</h3><div class="pairs" id="sPairs"></div>
     <div class="acts"><button class="btn" id="sAdd" type="button">ضيفه للسلة</button></div>
     <h3>شوف الفيديو</h3><video id="sVid" controls playsinline preload="none"></video></div>
 </div></dialog>
 
 <dialog id="cart" aria-labelledby="cTitle"><button class="x" type="button" aria-label="إغلاق">×</button><div class="pad"><h2 id="cTitle">سلتك</h2>
-  <div class="empty" id="cEmpty"><img src="img/comb.webp" alt=""><p>السلة لسا فاضية. اختار عسلك وارجع.</p><button class="btn" id="cGo" type="button">شوف المنتجات</button></div>
+  <div class="empty" id="cEmpty"><img src="jar/comb.webp" alt=""><p>السلة لسا فاضية. اختار عسلك وارجع.</p><button class="btn" id="cGo" type="button">شوف المنتجات</button></div>
   <div id="cFull" style="display:grid;gap:14px"><div id="cItems" style="display:grid;gap:8px"></div>
     <label>الاسم<input id="cName" autocomplete="name"></label>
     <label>المنطقة للتوصيل<input id="cArea" placeholder="مثلًا: عمان، طبربور"></label>
@@ -218,8 +230,6 @@ dialog::backdrop{background:#1a0a03b8}
 
 <script src="data.js"></script>
 <script src="app.js"></script>
-<script src="three.min.js"></script>
-<script src="scene.js"></script>
 <script src="stage.js"></script>
 </body>
 </html>

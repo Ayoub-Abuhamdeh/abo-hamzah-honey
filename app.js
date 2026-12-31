@@ -1,4 +1,4 @@
-// الواجهة: البطاقات، السلة، الصندوق، رسالة واتساب. بتشتغل حتى لو الـ3D ما اشتغل.
+// الواجهة: البطاقات، السلة، الصندوق، رسالة واتساب. الحركة ثلاثية الأبعاد بملف stage.js.
 const $ = id => document.getElementById(id), byId = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
 const App = { cur: 0, box: [], onSelect() {}, onBox() {}, onSheet() {}, spinId: null };
 {
@@ -11,7 +11,7 @@ const App = { cur: 0, box: [], onSelect() {}, onBox() {}, onSheet() {}, spinId: 
   const save = () => { try { localStorage.setItem('ah-cart', JSON.stringify(st)); } catch {} };
 
   // ---- المنتجات ----
-  $('grid').innerHTML = PRODUCTS.map(p => `<article style="${vars(p)}"><button class="jar" type="button" data-open="${p.id}" aria-label="شوف ${p.name} عن قرب"><img src="img/${p.id}.webp" alt="${p.name}" loading="lazy"><canvas width="440" height="448" data-jar="${p.id}"></canvas></button>
+  $('grid').innerHTML = PRODUCTS.map(p => `<article style="${vars(p)}"><button class="jar" type="button" data-open="${p.id}" aria-label="شوف ${p.name} عن قرب"><img src="img/${p.id}.webp" alt="${p.name}" loading="lazy"><canvas width="640" height="720" data-jar="${p.id}"></canvas></button>
     <h3>${p.name}</h3><p>${p.line}${p.price ? `<br><span class="price">${p.price}</span>` : ''}</p><div class="row"><button class="btn light" type="button" data-add="${p.id}">ضيفه للسلة</button><button class="btn more" type="button" data-open="${p.id}">التفاصيل</button></div></article>`).join('');
   const lum = h => { const n = parseInt(h.slice(1), 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11; };
   $('shades').innerHTML = PRODUCTS.filter(p => p.id !== 'pollen' && p.id !== 'propolis').sort((a, b) => lum(b.honey) - lum(a.honey))
@@ -25,7 +25,7 @@ const App = { cur: 0, box: [], onSelect() {}, onBox() {}, onSheet() {}, spinId: 
   const link = () => { $('cSend').href = `https://wa.me/${WA}?text=${encodeURIComponent(message())}`; };
   function draw() {
     const n = total(); $('count').textContent = n; $('cartBtn').setAttribute('aria-label', `السلة، فيها ${n}`); $('cEmpty').hidden = n > 0; $('cFull').hidden = !n; if (!n) $('cFull').style.display = 'none'; else $('cFull').style.display = 'grid';
-    $('cItems').innerHTML = Object.entries(st.cart).map(([id, q]) => { const p = byId[id]; return `<div class="item" style="${vars(p)}"><img src="img/${id}.webp" alt=""><strong>${p.name}</strong><div class="qty"><button type="button" data-inc="${id}" aria-label="زيد ${p.name}">+</button><b>${q}</b><button type="button" data-dec="${id}" aria-label="نقّص ${p.name}">−</button></div></div>`; }).join('')
+    $('cItems').innerHTML = Object.entries(st.cart).map(([id, q]) => { const p = byId[id]; return `<div class="item" style="${vars(p)}"><img src="jar/${id}.webp" alt=""><strong>${p.name}</strong><div class="qty"><button type="button" data-inc="${id}" aria-label="زيد ${p.name}">+</button><b>${q}</b><button type="button" data-dec="${id}" aria-label="نقّص ${p.name}">−</button></div></div>`; }).join('')
       + st.gift.map((g, i) => `<div class="item" style="--b:#5a2a9c;--t:#fff"><strong>صندوق هدية: ${g.map(x => byId[x].label).join('، ')}</strong><div class="qty"><button type="button" data-ungift="${i}" aria-label="شيل الصندوق">×</button></div></div>`).join('');
     link(); save();
   }
@@ -48,7 +48,7 @@ const App = { cur: 0, box: [], onSelect() {}, onBox() {}, onSheet() {}, spinId: 
   // ---- المسرح ----
   App.select = i => {
     const n = PRODUCTS.length; App.cur = ((i % n) + n) % n; const p = PRODUCTS[App.cur], r = document.documentElement.style;
-    r.setProperty('--c', p.bg); r.setProperty('--on', on(p)); $('hTag').textContent = p.tag; $('hName').textContent = p.name; $('hLine').textContent = p.line; $('poster').src = `img/${p.id}.webp`;
+    r.setProperty('--c', p.bg); r.setProperty('--on', on(p)); $('hTag').textContent = p.tag; $('hName').textContent = p.name; $('hLine').textContent = p.line;
   };
   App.step = d => { App.select(App.cur + d); App.onSelect(d); };
   $('next').onclick = () => App.step(1); $('prev').onclick = () => App.step(-1);
@@ -57,7 +57,7 @@ const App = { cur: 0, box: [], onSelect() {}, onBox() {}, onSheet() {}, spinId: 
   addEventListener('keydown', e => { if (scrollY > 400 || document.querySelector('dialog[open]')) return; if (e.key === 'ArrowLeft') App.step(1); if (e.key === 'ArrowRight') App.step(-1); });
 
   // ---- الصندوق ----
-  $('picks').innerHTML = PRODUCTS.map(p => `<button type="button" data-pick="${p.id}" aria-pressed="false"><img src="img/${p.id}.webp" alt="">${p.label}</button>`).join('');
+  $('picks').innerHTML = PRODUCTS.map(p => `<button type="button" data-pick="${p.id}" aria-pressed="false"><img src="jar/${p.id}.webp" alt="">${p.label}</button>`).join('');
   function drawBox() {
     const n = App.box.length; document.querySelectorAll('[data-pick]').forEach(b => b.setAttribute('aria-pressed', App.box.includes(b.dataset.pick)));
     $('boxSay').textContent = n === 3 ? 'اكتمل الصندوق.' : n ? `ضايل ${n === 2 ? 'واحد' : 'اثنين'}.` : 'الصندوق فاضي، اختار 3.';
