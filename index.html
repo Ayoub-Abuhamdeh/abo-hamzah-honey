@@ -28,7 +28,7 @@ input,textarea{font:16px/1.4 "Readex Pro",Tahoma,sans-serif;color:var(--ink);bac
 .in{max-width:1240px;margin-inline:auto}
 section{padding:clamp(52px,7vw,92px) var(--pad)}
 
-header{position:sticky;top:0;z-index:20;background:var(--c);color:var(--on);transition:background .7s,color .4s;padding:8px var(--pad)}
+header{position:sticky;top:0;z-index:20;background:var(--c);color:var(--on);padding:8px var(--pad)}
 header .in{display:flex;align-items:center;gap:22px}
 .brand{display:flex;align-items:center;gap:8px;font:27px/1 Lalezar,Tahoma,sans-serif;color:inherit;text-decoration:none;margin-inline-end:auto;white-space:nowrap;min-height:46px}
 .brand svg{width:38px;height:38px}
@@ -37,10 +37,12 @@ nav{display:flex;gap:20px}nav a{color:inherit;text-decoration:none;font-weight:6
 #cartBtn b{background:var(--violet);color:#fff;border-radius:99px;min-width:26px;line-height:26px;font-size:14px;text-align:center}
 #cartBtn.pop{animation:pop .4s}@keyframes pop{40%{transform:scale(1.14)}}
 
-#hero{position:relative;height:clamp(600px,calc(100svh - 62px),860px);padding:0;background:var(--c);color:var(--on);overflow:hidden;transition:background .7s,color .4s}
+#hero{position:relative;height:clamp(600px,calc(100svh - 62px),860px);padding:0;background:var(--c);color:var(--on);overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 #stage{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}#stage:active{cursor:grabbing}
 #stage::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--lx,27%) 38%,#ffffff66,#ffffff00 46%),linear-gradient(#0000 60%,#2b120630)}
-.it{position:absolute;left:0;top:0;will-change:transform;pointer-events:none}
+/* لون الخلفية بيتغير بطبقة شفافية (على كرت الشاشة) بدل ما تنرسم الصفحة كلها كل إطار */
+.tint{position:absolute;inset:0;will-change:opacity}.tint.in{animation:tint .45s}@keyframes tint{from{opacity:0}}
+.it{contain:layout style;position:absolute;left:0;top:0;will-change:transform;pointer-events:none}
 .it canvas,.it img{position:absolute;inset:0;width:100%;height:100%;-webkit-user-drag:none}
 .it::before,.view::before,.jar::before{content:"";position:absolute;left:4%;right:4%;bottom:0;height:20%;background:radial-gradient(closest-side,#2b120680,#2b120600)}
 .it img:not([src]){display:none}
@@ -49,14 +51,14 @@ nav{display:flex;gap:20px}nav a{color:inherit;text-decoration:none;font-weight:6
 .bee img{width:100%;animation:buzz .16s linear infinite alternate}@keyframes buzz{to{transform:translateY(2px) rotate(1.5deg)}}
 .pitch{position:absolute;inset-inline-start:max(var(--pad),calc(50vw - 620px));top:50%;transform:translateY(-54%);width:min(42vw,500px);pointer-events:none}
 .pitch>*{pointer-events:auto}
-.tag{display:inline-block;background:var(--on);color:var(--c);transition:background .7s;border-radius:99px;padding:5px 16px;font-weight:600;font-size:15px}
+.tag{display:inline-block;background:var(--on);color:var(--c);border-radius:99px;padding:5px 16px;font-weight:600;font-size:15px}
 .pitch h1{font-size:clamp(46px,6.6vw,92px);line-height:1;margin:14px 0 12px}
 .pitch p{font-size:clamp(17px,1.5vw,20px);max-width:32ch}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
 .arrows{position:absolute;bottom:58px;left:27%;transform:translateX(-50%);display:flex;align-items:center;gap:14px}
 .arrows button{width:50px;height:50px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center}
 .arrows span{font-size:15px;font-weight:600;white-space:nowrap}
-.drip{display:block;width:100%;height:clamp(46px,6vw,84px);color:var(--c);transition:color .7s;margin-bottom:-1px}
+.drip{display:block;width:100%;height:clamp(46px,6vw,84px);color:var(--c);margin-bottom:-1px}
 #hero+div{background:var(--honey)}
 
 #products{padding-top:30px}
@@ -157,6 +159,7 @@ dialog::backdrop{background:#1a0a03b8}
 
 <main>
 <section id="hero" aria-label="المنتجات بشكل ثلاثي الأبعاد">
+  <div class="tint" id="tint" style="background:#1d6049"></div>
   <div id="stage" aria-hidden="true"></div>
   <div class="arrows"><button id="prev" type="button" aria-label="المنتج السابق"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></button><span>اسحب ولف المرطبانات</span><button id="next" type="button" aria-label="المنتج التالي"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button></div>
   <div class="pitch" aria-live="polite">
@@ -228,8 +231,8 @@ dialog::backdrop{background:#1a0a03b8}
     <p class="note">ما في دفع بالموقع. السعر والتوصيل بتتفقوا عليهم على واتساب 0799149578.</p></div>
 </div></dialog>
 
-<script src="data.js"></script>
-<script src="app.js"></script>
-<script src="stage.js"></script>
+<script src="data.js?v=3"></script>
+<script src="app.js?v=3"></script>
+<script src="stage.js?v=3"></script>
 </body>
 </html>

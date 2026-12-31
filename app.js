@@ -47,8 +47,9 @@ const App = { cur: 0, box: [], onSelect() {}, onBox() {}, onSheet() {}, spinId: 
 
   // ---- المسرح ----
   App.select = i => {
-    const n = PRODUCTS.length; App.cur = ((i % n) + n) % n; const p = PRODUCTS[App.cur], r = document.documentElement.style;
-    r.setProperty('--c', p.bg); r.setProperty('--on', on(p)); $('hTag').textContent = p.tag; $('hName').textContent = p.name; $('hLine').textContent = p.line;
+    const n = PRODUCTS.length; App.cur = ((i % n) + n) % n; const p = PRODUCTS[App.cur], paint = [document.querySelector('header'), $('hero'), document.querySelector('.drip').parentElement];
+    for (const e of paint) { e.style.setProperty('--c', p.bg); e.style.setProperty('--on', on(p)); }
+    const a = $('tint'), b = a.cloneNode(); a.removeAttribute('id'); b.style.background = p.bg; b.className = 'tint in'; a.after(b); const clean = () => { while (b.previousElementSibling) b.previousElementSibling.remove(); }; b.addEventListener('animationend', clean); if (matchMedia('(prefers-reduced-motion:reduce)').matches) clean(); $('hTag').textContent = p.tag; $('hName').textContent = p.name; $('hLine').textContent = p.line;
   };
   App.step = d => { App.select(App.cur + d); App.onSelect(d); };
   $('next').onclick = () => App.step(1); $('prev').onclick = () => App.step(-1);

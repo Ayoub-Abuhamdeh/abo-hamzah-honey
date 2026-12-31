@@ -2,19 +2,23 @@
 {
   const FR = 24, N = PRODUCTS.length, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const sets = {};
-  // بتحمّل صور اللفّة مرة وحدة لكل منتج
-  const frames = id => sets[id] || (sets[id] = (() => {
-    const s = { im: [], n: 0 }; let next = 0;
-    const load = () => { if (next >= FR) return; const i = next++, m = new Image(); m.onload = () => { s.im[i] = m; s.n++; load(); }; m.onerror = () => { s.n++; load(); }; m.src = `spin/${id}/${String(i).padStart(2, '0')}.webp`; };
-    for (let k = 0; k < 6; k++) load(); return s;
-  })());
+  // بتحمّل صور اللفّة وبتفكّها برا الخيط الرئيسي (ImageBitmap)، عشان الرسم ما يقطّع. بيضل بالذاكرة 4 منتجات بس.
+  const small = matchMedia('(max-width:760px),(pointer:coarse)').matches, opt = small ? { resizeWidth: 512, resizeHeight: 576, resizeQuality: 'high' } : undefined, order = [];
+  const frames = id => {
+    const at = order.indexOf(id); if (at >= 0) order.splice(at, 1); order.push(id);
+    if (order.length > 4) { const k = order.shift(), s = sets[k]; delete sets[k]; if (s) { s.dead = true; s.im.forEach(b => b.close && b.close()); s.im = []; } }
+    if (sets[id]) return sets[id];
+    const s = sets[id] = { im: [], n: 0 }; let next = 0;
+    const load = async () => { while (next < FR && !s.dead) { const i = next++; try { const r = await fetch(`spin/${id}/${String(i).padStart(2, '0')}.webp`), b = await createImageBitmap(await r.blob(), opt); if (s.dead) b.close(); else s.im[i] = b; } catch {} s.n++; } };
+    for (let k = 0; k < 4; k++) load(); return s;
+  };
   const put = (cx, im) => { cx.clearRect(0, 0, 640, 720); cx.drawImage(im, 0, 0, 640, 720); };
   const show = (o, f) => { f = ((Math.round(f) % FR) + FR) % FR; const im = o.s && o.s.im[f]; if (!im || o.f === f) return; o.f = f; put(o.cx, im); };
 
   // ================= المسرح الرئيسي =================
-  const st = $('stage'); let W = 0, H = 0, S = 0, wide = true, target = 0, rot = 0, drag = null, moving = true, on = true;
+  const st = $('stage'), hero = $('hero'); let W = 0, H = 0, S = 0, wide = true, target = 0, rot = 0, drag = null, moving = true, on = true;
   const items = PRODUCTS.map((p, i) => {
-    const e = document.createElement('div'), c = document.createElement('canvas'), b = new Image(); e.className = 'it'; c.width = 640; c.height = 720; b.alt = ''; e.append(c, b); st.append(e);
+    const e = document.createElement('div'), c = document.createElement('canvas'), b = new Image(); e.className = 'it'; c.width = 640; c.height = 720; b.alt = ''; b.decoding = 'async'; e.append(c, b); st.append(e);
     const o = { p, e, b, cx: c.getContext('2d'), f: null, s: null }, m = new Image(); m.onload = () => { if (o.f === null) put(o.cx, m); }; m.src = `img/${p.id}.webp`; return o; });
   const bees = still ? [] : [0, 1].map(() => { const d = document.createElement('div'), m = new Image(); d.className = 'bee'; m.src = 'img/bee.webp'; m.alt = ''; d.append(m); st.append(d); return { d }; });
   const wrap = o => ((o + N / 2) % N + N) % N - N / 2;
@@ -26,18 +30,22 @@
     items.forEach((o, i) => {
       const d = wrap(i - rot), a = d / N * Math.PI * 2, z = (Math.cos(a) + 1) / 2, x = Math.sin(a) * (wide ? W * .34 : W * 1.02), k = .34 + .66 * z ** 6;
       const op = z ** 2.4 * (wide ? Math.min(1, Math.max(0, (W * .235 - x) / (W * .05))) : 1);
-      o.e.style.transform = `translate(${cx + x - S / 2}px,${cy - S * .5625 - (1 - z) * H * .1 + (1 - k) * S * .3}px) scale(${k})`; o.e.style.opacity = op; o.e.style.zIndex = Math.round(z * 100); o.e.style.visibility = op < .02 ? 'hidden' : 'visible';
-      if (Math.abs(d) < 1.6) show(o, d * FR);
+      const tf = `translate3d(${cx + x - S / 2}px,${cy - S * .5625 - (1 - z) * H * .1 + (1 - k) * S * .3}px,0) scale(${k})`; const hid = op < .02 || (small && Math.abs(d) > 2.4), zi = 50 - Math.round(Math.abs(d)) * 5;
+      if (hid !== o.hid) { o.hid = hid; o.e.style.visibility = hid ? 'hidden' : 'visible'; } if (hid) return; if (zi !== o.zi) { o.zi = zi; o.e.style.zIndex = zi; }
+      o.e.style.transform = tf; o.e.style.opacity = op;
+      if (!small && Math.abs(d) < 1.6) show(o, d * FR);            // عالجوال: حركة بس، واللفّة بـ"شوفه عن قرب"
     });
   }
-  function settle() { const o = items[App.cur]; if (!o.b.src) { o.b.onload = () => { if (!moving && items[App.cur] === o) o.e.classList.add('big'); }; o.b.src = `img/${o.p.id}-big.webp`; } else if (o.b.complete) o.e.classList.add('big');
-    o.s = frames(o.p.id); if (!(navigator.connection && navigator.connection.saveData)) for (const d of [1, -1]) { const q = items[(App.cur + d + N) % N]; setTimeout(() => q.s = frames(q.p.id), 900); } }
-  const go = () => { if (!moving) { moving = true; items.forEach(o => o.e.classList.remove('big')); } };
-  App.onSelect = d => { target += d; const o = items[App.cur]; o.s = frames(o.p.id); go(); };
-  st.addEventListener('pointerdown', e => { drag = { x: e.clientX, off: 0 }; st.setPointerCapture(e.pointerId); });
-  st.addEventListener('pointermove', e => { if (!drag) return; drag.off = (drag.x - e.clientX) / Math.min(W, 700) * 1.9; if (Math.abs(drag.off) > .02) go(); });
-  const drop = () => { if (!drag) return; const o = drag.off, s = Math.abs(o) < .12 ? 0 : Math.sign(o) * Math.max(1, Math.min(4, Math.round(Math.abs(o)))); drag = null; if (s) App.step(s); };
-  st.addEventListener('pointerup', drop); st.addEventListener('pointercancel', drop);
+  const up = o => { if (!moving && items[App.cur] === o) o.e.classList.add('big'); };
+  function settle() { const o = items[App.cur]; if (!o.b.src) o.b.src = `img/${o.p.id}-big.webp`; o.b.decode().then(() => up(o), () => {});
+    if (small) return; o.s = frames(o.p.id); if (!(navigator.connection && navigator.connection.saveData)) for (const d of [1, -1]) { const q = items[(App.cur + d + N) % N]; setTimeout(() => q.s = frames(q.p.id), 900); } }
+  const go = () => { if (moving) return; moving = true; if (!small) items.forEach(o => o.e.classList.remove('big')); };
+  App.onSelect = d => { target += d; const o = items[App.cur]; if (!small) o.s = frames(o.p.id); go(); };
+  // السحب شغال على كل أول الشاشة، حتى فوق الاسم، وبيمشي مع الإصبع واحد لواحد
+  hero.addEventListener('pointerdown', e => { if (e.button) return; drag = { x: e.clientX, off: 0, v: 0, t: e.timeStamp, id: e.pointerId, live: false }; });
+  hero.addEventListener('pointermove', e => { if (!drag) return; const dx = drag.x - e.clientX; if (!drag.live) { if (Math.abs(dx) < 6) return; drag.live = true; hero.setPointerCapture(drag.id); go(); } const off = dx / (wide ? W * .17 : W * .51), dt = Math.max(1, e.timeStamp - drag.t); drag.v = drag.v * .5 + (off - drag.off) / dt * .5; drag.off = off; drag.t = e.timeStamp; });
+  const drop = () => { if (!drag) return; const o = drag.off + drag.v * 140, s = Math.abs(o) < .22 ? 0 : Math.sign(o) * Math.max(1, Math.min(4, Math.round(Math.abs(o)))); if (drag.live) hero.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); }, { capture: true, once: true }), setTimeout(() => hero.dispatchEvent(new Event('click')), 60); drag = null; if (s) App.step(s); };
+  for (const n of ['pointerup', 'pointercancel']) hero.addEventListener(n, drop);
 
   // ================= العارض الكبير =================
   const sp = $('spin'), view = { cx: sp.getContext('2d'), f: null, s: null }; let a = 0, va = 0, sd = null, auto = 0;
@@ -70,7 +78,8 @@
     if (App.spinId) { spinView(dt); return; }
     for (const o of spinning) { if (o.s.n < FR) continue; o.b.classList.add('go'); o.t += dt / 1.8; const e = Math.min(1, o.t); show(o, FR * e * e * (3 - 2 * e)); if (e === 1) { o.b.classList.remove('go'); o.f = null; spinning.delete(o); } }
     if (!on) return;
-    if (moving) { const at = target + (drag ? drag.off : 0); rot += (at - rot) * (still ? 1 : 1 - Math.exp(-dt * 4.2)); if (!drag && Math.abs(at - rot) < .004) { rot = target; moving = false; } place(); if (!moving) settle(); }
+    if (moving) { const at = target + (drag ? drag.off : 0); rot += (at - rot) * (still ? 1 : 1 - Math.exp(-dt * (drag ? 45 : small ? 11 : 6))); if (!drag && Math.abs(at - rot) < .004) { rot = target; moving = false; } place(); if (!moving) settle(); }
+    if (small && moving) return;
     bees.forEach((b, i) => { const k = t * (.42 + i * .11) + i * 2.6, x = Math.cos(k), cx = wide ? W * .27 : W / 2, cy = wide ? H * .4 : (H - 270) * .42, front = Math.sin(k) > 0; b.d.style.zIndex = front ? 150 : 60; b.d.style.transform = `translate(${cx + x * S * .56 - 45}px,${cy - S * .5 + Math.sin(k * 1.7 + i) * S * .1}px) scale(${(Math.sin(k) > 0 ? -1 : 1) * (.8 + Math.sin(k) * .2)},${.8 + Math.sin(k) * .2})`; });
   }
   requestAnimationFrame(loop); window.ready3d = true;
